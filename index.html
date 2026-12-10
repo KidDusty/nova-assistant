@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10182b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nova">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Nova — Your Personal Assistant</title>
+  <style>
+    :root{--bg:#0c1222;--panel:#151f35;--panel2:#1b2943;--text:#f4f7ff;--muted:#a9b6d1;--blue:#7aa7ff;--purple:#b18cff;--line:#2b3a59}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% -10%,#263a67 0,#0c1222 48%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .wrap{max-width:520px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:13px;letter-spacing:3px;color:#c4d3f3}.pill{font-size:12px;color:#bdebd6;background:#173b37;border:1px solid #28645b;padding:7px 10px;border-radius:99px}
+    h1{font-size:34px;margin:20px 0 4px}.sub{color:var(--muted);margin:0 0 18px}.orbbox{display:flex;flex-direction:column;align-items:center;padding:20px 0 22px}
+    .orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d7e6ff 0,#8eafff 12%,#7758db 38%,#283f87 67%,#10182b 76%);box-shadow:0 0 28px #718fff88,0 0 75px #795be955;display:grid;place-items:center;border:1px solid #a9c2ff88}
+    .orb span{font-size:38px;font-weight:300;color:white;text-shadow:0 0 18px white}.listen{margin-top:15px;color:#d6e2ff;font-weight:600}.hint{font-size:12px;color:var(--muted);margin-top:5px}
+    .card{background:linear-gradient(145deg,#18243b,#111a2d);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0002}
+    .card h2{font-size:17px;margin:0 0 12px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button{border:0;border-radius:13px;padding:13px 12px;background:var(--panel2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
+    button.primary{background:linear-gradient(100deg,#557fe8,#8b68d9)} button:active{transform:scale(.98)}
+    .row{display:flex;gap:9px}.row input{min-width:0;flex:1}.field,input,textarea{width:100%;background:#0d1729;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font:inherit}
+    .muted{color:var(--muted);font-size:13px}.item{padding:11px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}.tag{color:#b9caff;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+    .nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}.nav button{font-size:12px;padding:12px 4px}.hidden{display:none!important}
+    .notice{font-size:12px;line-height:1.5;color:#c4d0e8;background:#202d46;padding:12px;border-radius:12px}
+    footer{text-align:center;color:#7283a6;font-size:11px;padding:20px 0}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><div class="brand">N O V A</div><div class="pill">Personal assistant</div></div>
+  <h1>Good to see you.</h1><p class="sub">I'm here when you need me.</p>
+  <section class="orbbox">
+    <div class="orb"><span>N</span></div>
+    <div class="listen" id="status">Nova is ready</div>
+    <div class="hint">Tap the microphone and tell me what you need.</div>
+  </section>
+  <div class="actions">
+    <button class="primary" id="talk">🎙 Talk to Nova</button>
+    <button id="speak">🔊 Hear Nova</button>
+    <button id="emails">✉️ Email center</button>
+    <button id="briefing">☀️ Daily briefing</button>
+  </div>
+  <section class="card">
+    <h2>Quick reminder</h2>
+    <div class="row"><input id="reminderText" placeholder="What should I remind you about?"><button class="primary" id="addReminder">Add</button></div>
+    <div style="height:9px"></div><input id="reminderTime" type="datetime-local" aria-label="Reminder date and time">
+    <div id="reminders" class="muted" style="margin-top:12px">No reminders added yet.</div>
+  </section>
+  <section class="card" id="emailCard">
+    <h2>Gmail</h2>
+    <p class="muted">Gmail connection is not set up yet. When connected, Nova will summarize messages and prepare replies for your approval before anything is sent.</p>
+    <div class="notice">Demo screen only — no email is being read or sent yet. Never enter your Gmail password into this prototype.</div>
+  </section>
+  <section class="card">
+    <h2>Nova's daily briefing</h2>
+    <p class="muted" id="brief">Your schedule and inbox summary will appear here after calendar and Gmail are connected.</p>
+  </section>
+  <nav class="nav">
+    <button data-go="emailCard">✉️ Emails</button><button data-go="reminders">🔔 Reminders</button><button id="notify">🔔 Enable alerts</button><button id="installHelp">＋ Install</button>
+  </nav>
+  <p class="notice">Prototype note: reminders are saved on this device, but this first version cannot reliably ring or send alerts while closed. Background push and dependable alarms need a secure server and/or native iPhone features.</p>
+  <footer>Nova • Your personal AI assistant</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function say(text){ if(!('speechSynthesis' in window)){ $('status').textContent='Speech playback is not supported in this browser.'; return; } speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; const voices=speechSynthesis.getVoices(); const female=voices.find(v=>/female|samantha|ava|allison|susan|karen|victoria/i.test(v.name)); if(female)u.voice=female; u.rate=1; speechSynthesis.speak(u); $('status').textContent='Nova is speaking'; u.onend=()=> $('status').textContent='Nova is ready'; }
+$('speak').onclick=()=>say("Hi! I'm Nova, your personal assistant. What can I help you with today?");
+$('briefing').onclick=()=>say($('brief').textContent);
+$('emails').onclick=()=>{ $('emailCard').scrollIntoView({behavior:'smooth'}); say("Your Gmail connection is not set up yet. We'll connect it securely in a later step."); };
+$('talk').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){say("Voice input isn't available in this browser yet. You can type a reminder below.");return;}const r=new SR();r.lang='en-US';r.onstart=()=> $('status').textContent='Listening…';r.onresult=e=>{const t=e.results[0][0].transcript;$('reminderText').value=t;$('status').textContent='I heard: '+t;say("I heard you say: "+t+". Add a date and time if this is a reminder, then tap Add.");};r.onerror=()=> $('status').textContent='I could not hear that. Try again.';r.onend=()=>{};r.start();};
+function load(){const a=JSON.parse(localStorage.getItem('novaReminders')||'[]');$('reminders').innerHTML=a.length?a.map((x,i)=>`<div class="item"><strong>${escapeHtml(x.text)}</strong><div class="muted">${x.time?new Date(x.time).toLocaleString():'No time selected'}</div></div>`).join(''):'No reminders added yet.';}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('addReminder').onclick=()=>{const t=$('reminderText').value.trim();if(!t){say("What would you like me to remind you about?");return;}const a=JSON.parse(localStorage.getItem('novaReminders')||'[]');a.push({text:t,time:$('reminderTime').value});localStorage.setItem('novaReminders',JSON.stringify(a));$('reminderText').value='';$('reminderTime').value='';load();say("I've saved that reminder on this device. We'll add reliable alerts next.");};
+$('notify').onclick=async()=>{if(!('Notification'in window)){say("Notifications are not supported here.");return;}const p=await Notification.requestPermission();say(p==='granted'?"Notifications are enabled for this prototype.":"Notifications were not enabled.");};
+$('installHelp').onclick=()=>alert('In Safari, open the Share menu, choose Add to Home Screen, then tap Add. This works after the app is hosted securely.');
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView({behavior:'smooth'}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+load();
+</script>
+</body></html>

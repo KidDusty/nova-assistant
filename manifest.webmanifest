@@ -1,0 +1,9 @@
+{
+  "name": "Nova \u2014 Your Personal Assistant",
+  "short_name": "Nova",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c1222",
+  "theme_color": "#10182b",
+  "description": "A friendly personal AI assistant."
+}
